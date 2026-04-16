@@ -21,7 +21,9 @@ export function getBridgeTokenOverride(): string | undefined {
 
 /** Dev override: CLAUDE_BRIDGE_BASE_URL, else undefined. */
 export function getBridgeBaseUrlOverride(): string | undefined {
-  return process.env.CLAUDE_BRIDGE_BASE_URL || undefined
+  // Use globalThis to access env at runtime instead of compile time
+  // This allows the value to be read dynamically when the installed package runs
+  return (globalThis as typeof globalThis & { process?: { env?: Record<string, string> } })?.process?.env?.CLAUDE_BRIDGE_BASE_URL || undefined
 }
 
 /**
