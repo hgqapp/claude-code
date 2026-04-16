@@ -66,9 +66,20 @@ const inspectArgs = process.env.BUN_INSPECT
     ? ["--inspect-wait=" + process.env.BUN_INSPECT]
     : [];
 
+// Parse --cwd from command line arguments, default to projectRoot
+const cwdIndex = process.argv.indexOf("--cwd");
+const cwd = cwdIndex !== -1 && process.argv[cwdIndex + 1]
+    ? process.argv[cwdIndex + 1]
+    : projectRoot;
+
+// Filter out --cwd and its value from args passed to CLI
+const cliArgs = process.argv.slice(2).filter((arg, i) => 
+    arg !== "--cwd" && (i === 0 || process.argv[i - 1] !== "--cwd")
+);
+
 const result = Bun.spawnSync(
-    ["bun", ...inspectArgs, "run", ...defineArgs, ...featureArgs, cliPath, ...process.argv.slice(2)],
-    { stdio: ["inherit", "inherit", "inherit"], cwd: projectRoot },
+    ["bun", ...inspectArgs, "run", ...defineArgs, ...featureArgs, cliPath, ...cliArgs],
+    { stdio: ["inherit", "inherit", "inherit"], cwd },
 );
 
 process.exit(result.exitCode ?? 0);
